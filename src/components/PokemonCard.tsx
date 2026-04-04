@@ -54,10 +54,7 @@ export default function PokemonCard({ pokemon }: PokemonCardProps) {
         </div>
 
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-            Types
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {pokemon.types.length > 0 ? (
               pokemon.types.map((type) => (
                 <span
@@ -74,10 +71,8 @@ export default function PokemonCard({ pokemon }: PokemonCardProps) {
         </div>
 
         <div className="mt-auto">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-            Abilities
-          </p>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+    
+          <p className=" text-sm leading-6 text-slate-600">
             {pokemon.abilities.length > 0
               ? pokemon.abilities.map(formatLabel).join(", ")
               : "Unknown"}

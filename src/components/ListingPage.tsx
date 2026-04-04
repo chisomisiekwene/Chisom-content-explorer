@@ -33,6 +33,8 @@ const PokemonCard = dynamic(() => import("@/components/PokemonCard"), {
 const SEARCH_PARAM = "search";
 const TYPE_PARAM = "type";
 const SEARCH_DEBOUNCE_MS = 400;
+const PAGE_PARAM = "page";
+const ITEM_PER_PAGE = 20;
 
 function formatLabel(value: string): string {
   return value
@@ -61,6 +63,7 @@ export default function ListingPage({
 
   const currentSearch = searchParams.get(SEARCH_PARAM) ?? "";
   const currentType = searchParams.get(TYPE_PARAM) ?? "all";
+  const currentPage = Number(searchParams.get(PAGE_PARAM) ?? "1");
 
   const [searchValue, setSearchValue] = useState<string>(currentSearch);
 
@@ -117,6 +120,32 @@ export default function ListingPage({
       return matchesSearch && matchesType;
     });
   }, [currentSearch, currentType, pokemon]);
+
+const paginatedPokemon = useMemo(() => {
+  const start = (currentPage - 1) * ITEM_PER_PAGE;
+  const end = start + ITEM_PER_PAGE;
+  return filteredPokemon.slice(start, end);
+}, [filteredPokemon, currentPage]);
+
+const totalPages = Math.ceil(filteredPokemon.length / ITEM_PER_PAGE);
+
+function handlePageChange(nextPage: number) {
+  const params = new URLSearchParams(searchParams.toString());
+
+  if (nextPage <= 1) {
+    params.delete(PAGE_PARAM);
+  } else {
+    params.set(PAGE_PARAM, String(nextPage));
+  }
+
+  const nextUrl = params.toString()
+    ? `${pathname}?${params.toString()}`
+    : pathname;
+
+  startTransition(() => {
+    router.replace(nextUrl, { scroll: false });
+  });
+}
 
   function handleTypeChange(nextType: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -186,7 +215,7 @@ export default function ListingPage({
             <select
               value={currentType}
               onChange={(event) => handleTypeChange(event.target.value)}
-              className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-200"
+              className="mt-2 cursor-pointer w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:bg-white focus:ring-2 focus:ring-sky-200"
             >
               <option value="all">All types</option>
               {availableTypes.map((type) => (
@@ -200,7 +229,7 @@ export default function ListingPage({
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-2xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+            className="rounded-2xl cursor-pointer border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
           >
             Reset filters
           </button>
@@ -209,6 +238,9 @@ export default function ListingPage({
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-600">
           <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700">
             {filteredPokemon.length} result{filteredPokemon.length === 1 ? "" : "s"}
+          </span>
+          <span className="rounded-full bg-slate-100 px-3 py-1 font-medium text-slate-700">
+            {currentPage} of {totalPages} page{totalPages === 1 ? "" : "s"}
           </span>
           {currentSearch ? (
             <span className="rounded-full bg-amber-100 px-3 py-1 font-medium text-amber-800">
@@ -232,11 +264,33 @@ export default function ListingPage({
         </section>
       ) : (
         <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {filteredPokemon.map((entry) => (
+          {paginatedPokemon.map((entry) => (
             <PokemonCard key={entry.id} pokemon={entry} />
           ))}
         </section>
       )}
+
+      <div className="flex items-center justify-center gap-4 mt-6">
+  <button
+    onClick={() => handlePageChange(currentPage - 1)}
+    disabled={currentPage === 1}
+    className="px-4 py-2 cursor-pointer rounded-xl border disabled:opacity-50"
+  >
+    Previous
+  </button>
+
+  <span className="text-sm font-medium">
+    Page {currentPage} of {totalPages}
+  </span>
+
+  <button
+    onClick={() => handlePageChange(currentPage + 1)}
+    disabled={currentPage === totalPages}
+    className="px-4 py-2 cursor-pointer rounded-xl border disabled:opacity-50"
+  >
+    Next
+  </button>
+</div>
     </div>
   );
 }

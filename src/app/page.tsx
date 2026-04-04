@@ -12,7 +12,7 @@ const ListingPageSkeleton = dynamic(() =>
 
 export const metadata: Metadata = {
   title: "Pokemon Explorer",
-  description: "Browse a fast, responsive gallery of Pokemon powered by Next.js and PokeAPI.",
+  description: "Find and explore Pokémon quickly. Search, filter by type, and view Pokémon details in a smooth and user-friendly app.",
 };
 
 interface HomePageProps {
@@ -42,15 +42,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(250,204,21,0.22),_transparent_30%),linear-gradient(180deg,_#fff7ed_0%,_#eff6ff_45%,_#f8fafc_100%)] px-4 py-10 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.34em] text-amber-600">
+          <p className="tmt-4 text-4xl font-black tracking-tight sm:text-5xl">
             Pokemon Explorer
           </p>
-          <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">
-            Search and filter Pokemon in a shareable URL
-          </h1>
+         
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-            Browse the first 151 Pokemon with debounced search, type filtering,
-            image optimization, cached API fetches, and responsive Tailwind UI.
+            Find and explore Pokemon quickly. Search, filter by type, and view Pokémon details in a smooth and user-friendly app.
           </p>
         </header>
 
