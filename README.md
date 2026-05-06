@@ -1,112 +1,148 @@
 # Pokemon Explorer
 
-Pokemon Explorer is a responsive Next.js application for browsing and inspecting Pokemon data from the PokeAPI. It gives users a fast listing experience with search, type filtering, pagination, and a dedicated detail page for each Pokemon.
-Pokemon Explorer is a responsive Next.js application for browsing the first 151 Pokemon with a fast listing experience, client-side filtering, and dedicated detail pages. The product is designed to feel lightweight for users while keeping the codebase easy to reason about for future contributors.
+Pokemon Explorer is a responsive **Next.js application** for browsing and inspecting Pokémon data from the PokeAPI.
 
+It provides a fast and intuitive experience with **search, filtering, pagination, and detailed Pokémon views**, while maintaining a clean and scalable codebase.
 
+---
+
+## Features
+
+- Search Pokémon by name  
+- Filter Pokémon by type  
+- Paginated listing for smooth browsing  
+- Fully responsive UI  
+- Dedicated detail page for each Pokémon  
+- Optimized performance with modern React/Next.js patterns  
+
+---
+
+## Tech Stack
+
+- Next.js (App Router)  
+- React  
+- TypeScript  
+- Tailwind CSS  
+
+---
 
 ## Setup Instructions
-```bash
+
+```
 git clone https://github.com/chisomisiekwene/Chisom-content-explorer.git
 cd chisom_content-explorer
 npm install
 npm run dev
+````
+
+Open `http://localhost:3000` in your browser.
+
+---
+
+## Architecture Overview
+
 ```
-
-
-## Architecture Decisions
-
-```text
 src/
   app/
-    page.tsx                 Home page and listing entry point
-    pokemon/[id]/page.tsx    Dynamic Pokemon detail route
+    page.tsx                 Home page (listing entry point)
+    pokemon/[id]/page.tsx    Dynamic Pokémon detail route
     layout.tsx               Root layout
     globals.css              Global styles
+
   components/
     ListingPage.tsx          Search, filter, pagination, listing UI
-    PokemonCard.tsx          Individual Pokemon preview card
-    DetailPage.tsx           Pokemon detail view
+    PokemonCard.tsx          Individual Pokémon card
+    DetailPage.tsx           Pokémon detail view
+
   lib/
-    api.ts                   PokeAPI fetch and mapping helpers
-    metadata.ts              Server-side metadata builders
+    api.ts                   PokeAPI fetch & data mapping
+    metadata.ts              Server-side metadata handling
+
   types/
     pokemon.ts               Shared TypeScript types
 ```
 
+---
 
-## Performance Optimizations Applied
+## Performance Optimizations
 
-### Dynamic component loading
+### Dynamic Component Loading
 
-Open `http://localhost:3000` in your browser.
-`src/app/page.tsx` and `src/app/pokemon/[id]/page.tsx` dynamically import major page components and their skeleton states. This helps reduce the amount of code loaded up front and improves route-level loading behavior.
+Pages dynamically import major components and skeleton states to reduce initial bundle size and improve load performance.
 
-## Available Scripts
-### Suspense fallbacks for loading states
+### Suspense for Loading States
 
-Both the listing route and detail route use `Suspense` with skeleton UI. That improves perceived performance by giving users immediate visual feedback while route content resolves.
+Both listing and detail pages use `Suspense` with skeleton UIs to improve perceived performance.
 
-### Incremental revalidation on external API fetches
+### Incremental Static Regeneration
 
-In `src/lib/api.ts`, all PokeAPI requests use Next.js revalidation. This avoids refetching every request from scratch while still keeping the data reasonably fresh.
+API requests use Next.js revalidation to balance **fresh data** and **performance**.
 
-### Client-side filtering on an already-fetched dataset
+### Client-Side Filtering
 
-The app fetches the first 151 Pokemon once, then performs search, filter, and pagination locally in `src/components/ListingPage.tsx`. For this dataset size, local filtering is faster and avoids repeated network requests for every user interaction.
+The first 151 Pokémon are fetched once, then filtered and paginated locally for faster interactions.
 
-### Memoized derived state
+### Memoized Derived State
 
-`useMemo` is used in `src/components/ListingPage.tsx` for:
+`useMemo` is used to optimize:
 
-- available type generation
-- filtered Pokemon results
-- paginated result slices
+* Filtered results
+* Pagination slices
+* Type generation
 
-This prevents unnecessary recalculation on every render and keeps interactions responsive.
+### Debounced Search
 
-### Debounced search updates
+Search input updates are debounced to reduce unnecessary rerenders and router updates.
 
-Search input updates are debounced before synchronizing to the URL. This reduces router updates and avoids excessive rerendering while the user is typing.
+### Smooth UI Transitions
 
-### Transition-based navigation updates
+`startTransition` is used to keep UI interactions responsive during updates.
 
-`startTransition` is used when updating filter and pagination routes so interface updates remain smoother and less blocking during state transitions.
+### Image Fallback Handling
 
-### Image fallbacks
+Fallback images prevent broken UI when Pokémon artwork fails to load.
 
-Both card and detail views swap to a fallback asset when an image fails to load. This prevents broken image UI and keeps the layout stable.
+---
 
-## Trade-Offs And Known Limitations
+## Trade-offs & Limitations
 
-### 1. Listing fetch strategy favors simplicity over API efficiency
+### 1. Multiple API Requests on Initial Load
 
-The list page fetches the Pokemon list and then fetches each Pokemon detail individually to build the card data. This is easy to understand and gives the UI everything it needs, but it means many requests are made for the initial listing. With more time, I would consider batching through a backend cache layer or precomputing a smaller normalized dataset.
+Each Pokémon’s details are fetched individually for simplicity.
+Could be optimized with batching or backend caching.
 
-### 2. Scope is intentionally limited to the first 151 Pokemon
+### 2. Limited Dataset (First 151 Pokémon)
 
-This keeps the browsing experience lightweight and predictable, but it is not a full national Pokedex. With more time, I would add progressive loading or server-side pagination for a larger catalog.
+Chosen to keep the app lightweight and performant.
+Future improvement: pagination or infinite scrolling for full Pokédex.
 
-### 3. Client-side filtering works well now, but may not scale forever
+### 3. Client-Side Filtering Scalability
 
-Filtering in the browser is a good fit for 151 records. For a much larger dataset, I would move more of that logic server-side or introduce indexed local caching.
+Works well for small datasets but may not scale efficiently.
+Future improvement: server-side filtering or indexed caching.
 
-### 4. No test suite yet
+### 4. No Test Suite Yet
 
-The current implementation focuses on product behavior and code structure, but it does not yet include automated unit, integration, or end-to-end tests. Given more time, I would add tests around API mapping, listing filters, pagination behavior, and route rendering.
+Focus was on product functionality and structure.
+Future improvement: add unit, integration, and E2E tests.
 
-### 5. Metadata handling is functional but could be consolidated
+### 5. Distributed Metadata Logic
 
-There is logic for metadata generation across both the component layer and `src/lib/metadata.ts`. It works, but with more time I would centralize metadata shaping into one place for consistency.
+Metadata logic exists in multiple places.
+Could be centralized for better maintainability.
 
-## Bonus Tasks Attempted
+---
 
-The implementation already includes a few quality-focused extras beyond a minimal listing/detail build:
+## Additional Enhancements
 
-- Dynamic metadata generation for Pokemon detail routes
-- Skeleton loading states for listing and detail pages
-- Graceful API and empty-state handling
-- URL-persisted filters and pagination
-- Fallback image handling for broken artwork URLs
+* Dynamic metadata for SEO
+* Skeleton loading states
+* URL-synced filters and pagination
+* Graceful error and empty-state handling
+* Clean and maintainable component structure
 
+---
 
+## Summary
+
+This project focuses on delivering a **fast, user-friendly browsing experience** while applying **scalable frontend architecture and performance best practices** using modern Next.js features.
